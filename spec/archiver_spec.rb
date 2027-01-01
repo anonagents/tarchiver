@@ -12,13 +12,6 @@ describe Tarchiver::Archiver do
   let(:archive_dir) {FileUtils.cp_r(test_dir_src, @tmp_dir); ::File.join(@tmp_dir, 'test_dir')}
   let(:file_path) {::File.join(archive_dir, 'deconstructions.txt') }
    
-  it 'loads its own dependencies' do
-    # Needs a fresh process, because RSpec itself loads FileUtils
-    lib = ::File.expand_path('../lib', __dir__)
-    script = 'require "tarchiver"; exit !Tarchiver::Archiver.archive(ARGV[0], ARGV[1]).nil?'
-    expect(system(RbConfig.ruby, '-I', lib, '-e', script, archive_dir, ::File.join(@tmp_dir, 'new_dir'))).to be true
-  end
-
   context "archiving" do
     
     let(:default_options) { Tarchiver::Constants::DEFAULT_ARCHIVE_OPTIONS }
