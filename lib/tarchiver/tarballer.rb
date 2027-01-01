@@ -38,7 +38,7 @@ module Tarchiver
          end
        rescue => error
          puts "Tar could not complete tarring for the following reason:\n#{error.message}" if options[:verbose]
-         Tarchiver::Helpers.terminate(error, options)
+         return Tarchiver::Helpers.terminate(error, options)
        end
        archive_path
      end # tar
