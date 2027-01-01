@@ -26,16 +26,21 @@ module Tarchiver
       
       puts messages[:done] if verbose
 
-      # Intermittent cleanup
-      Tarchiver::Helpers.cleanup(archive_input, nil, options)
-      
       # Return if no compression was requested
-      
-      return tar_path if options[:archive_type] == :tar
+      if options[:archive_type] == :tar
+        Tarchiver::Helpers.cleanup(archive_input, nil, options)
+        return tar_path
+      end
       
       # Compress
       puts messages[:start_compressing] if verbose
       compressed_archive_path = options[:compressor].compress(archive_path, tar_path, options)
+      
+      # Return on failure, keeping the input
+      unless compressed_archive_path && ::File.exist?(compressed_archive_path)
+        Tarchiver::Helpers.cleanup([], tar_path, options)
+        return Tarchiver::Helpers.terminate(nil, options)
+      end
       puts messages[:done] if verbose
       
       # Cleanup
@@ -45,7 +50,7 @@ module Tarchiver
       puts messages[:completed_archiving] if verbose
       
       # Return
-      ::File.exist?(compressed_archive_path) ? compressed_archive_path : Tarchiver::Helpers.terminate(nil, options)
+      compressed_archive_path
     end # archive
     
     def self.unarchive(archive, output_directory='.', opts={})

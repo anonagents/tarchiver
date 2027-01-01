@@ -167,6 +167,26 @@ describe Tarchiver::Archiver do
         expect(::File.exist?(tar_path)).to be false
       end
       
+      it 'keeps the input when tarring fails' do
+        ::File.symlink('nonexistent', ::File.join(archive_dir, 'broken_symlink'))
+        [:tar, :tgz].each do |type|
+          opts = default_options.merge({delete_input_on_success: true, archive_type: type})
+          expect(Tarchiver::Archiver.archive(archive_dir, @tmp_dir, opts)).to be_nil
+          expect(::File.exist?(::File.join(archive_dir, 'deconstructions.txt'))).to be true
+        end
+      end
+      
+      it 'keeps the input when compressing fails' do
+        FileUtils.mkdir_p(::File.join(@tmp_dir, 'test_dir.tgz')) # blocks the output path
+        opts = default_options.merge({delete_input_on_success: true})
+        dir = archive_dir
+        expect(Tarchiver::Archiver.archive(dir, @tmp_dir, opts)).to be_nil
+        expect(::File.exist?(::File.join(dir, 'deconstructions.txt'))).to be true
+        expect(::File.exist?(::File.join(@tmp_dir, 'test_dir.tar'))).to be false
+        expect{ Tarchiver::Archiver.archive(dir, @tmp_dir, opts.merge({raise_errors: true})) }.to raise_error(Errno::EISDIR)
+        expect(::File.exist?(::File.join(dir, 'deconstructions.txt'))).to be true
+      end
+      
     end
 
   end
